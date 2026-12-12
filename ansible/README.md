@@ -83,7 +83,7 @@ Applies these roles in sequence:
 - `k8s_master` - Runs kubeadm init and sets up pod network
 
 **Worker nodes:**
-- `k8s_worker` - Joins workers to the cluster using the token from master
+- `k8s_worker` - Installs `nfs-common` for NFS volumes and joins workers to the cluster
 
 ### upgrade.yml - Version Upgrades
 

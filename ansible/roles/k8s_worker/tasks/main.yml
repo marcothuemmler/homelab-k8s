@@ -1,3 +1,8 @@
+- name: Install NFS client utilities
+  ansible.builtin.apt:
+    name: nfs-common
+    state: present
+
 - name: Join worker to cluster
   block:
     - name: Copy kubeadm join command to worker
