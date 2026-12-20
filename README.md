@@ -2,31 +2,34 @@
 
 ![Proxmox VE](https://img.shields.io/badge/Proxmox%20VE-9.0.11-FF0000?logo=proxmox&logoColor=white)
 ![Terraform](https://img.shields.io/badge/Terraform-1.14-623CE6?logo=terraform&logoColor=white)
-![Ansible](https://img.shields.io/badge/Ansible-2.20+-EE0000?logo=ansible&logoColor=white)
+![ansible-core](https://img.shields.io/badge/ansible--core-2.20+-EE0000?logo=ansible&logoColor=white)
 ![Kubernetes](https://img.shields.io/badge/Kubernetes-1.35+-326CE5?logo=kubernetes&logoColor=white)
 ![Ubuntu](https://img.shields.io/badge/Ubuntu-24.04-orange?logo=ubuntu&logoColor=white)
 
-Automated Kubernetes infrastructure provisioning on Proxmox VE.
+This repository contains the Infrastructure as Code that powers
+my personal Kubernetes homelab on Proxmox VE.
 
----
+Originally built as a disposable learning environment for my CKAD
+preparation, it has since evolved into the foundation of my
+day-to-day homelab.
 
-## Overview
+The primary goal is to make Kubernetes infrastructure easy to
+rebuild, experiment with, upgrade and tear down.
 
-This project automates Kubernetes infrastructure provisioning in a Proxmox homelab:
+## Design Goals
 
-1. **Template Creation** - Build Ubuntu 24.04 cloud-init templates for consistent VM base images
-2. **Infrastructure Provisioning** - Deploy VMs with Terraform using declarative configuration
-3. **Cluster Configuration** - Install and configure Kubernetes components with Ansible
+- Rebuild the entire cluster with minimal manual intervention
+- Tear down infrastructure just as easily
+- Understand Kubernetes from the operating system upwards
+- Keep infrastructure and platform services separate
+- Prefer simplicity over unnecessary abstraction
 
-**Scope:** Infrastructure layer only - functional K8s nodes with pod networking. Platform services (ingress, monitoring, GitOps) and workload deployment are separate concerns.
+## Non-Goals
 
-**Tech Stack:**
-* **Terraform** - VM provisioning and infrastructure management
-* **Ansible** - Configuration management and K8s deployment
-* **Proxmox VE** - Virtualization platform
-* **Ubuntu 24.04** - Base OS with cloud-init
-* **containerd** - Container runtime
-* **Kubernetes** - Container orchestration
+- A universal Kubernetes deployment framework
+- Support for multiple infrastructure providers
+- Highly available control plane
+- Production-grade multi-tenancy
 
 ---
 
@@ -44,8 +47,9 @@ This project automates Kubernetes infrastructure provisioning in a Proxmox homel
 └── ansible/            # K8s cluster configuration
     ├── cluster.yml     # Initial deployment
     ├── upgrade.yml     # Version upgrades
+    ├── requirements.yml
     ├── preflight.yml
-    ├── inventory.ini
+    ├── inventory.ini.example
     ├── roles/
     └── README.md
 ```
@@ -54,7 +58,7 @@ This project automates Kubernetes infrastructure provisioning in a Proxmox homel
 
 ## Quick Start
 
-Use the Makefile for end-to-end deployment:
+After [initial setup](#initial-setup), run:
 
 ```bash
 make all           # Provision VMs + deploy K8s cluster
@@ -63,20 +67,22 @@ make all           # Provision VMs + deploy K8s cluster
 Or run individual steps:
 
 ```bash
-make init          # Initialize Terraform
+make plan          # Preview VM changes
 make apply         # Provision VMs
-make preflight     # Verify SSH connectivity
+make preflight     # Check SSH and wait for cloud-init
 make deploy        # Deploy K8s cluster
 make upgrade       # Upgrade K8s cluster to newer version
-make clean         # Destroy all infrastructure
+make clean         # Destroy all Terraform-managed VMs
 ```
 
-## Getting Started
+> **Warning:** `make all`, `make apply` and `make clean` use `-auto-approve`. `make clean` deletes all managed VMs and their local data.
 
-See the individual component READMEs for detailed setup instructions:
+## Initial Setup
 
-1. **[Terraform Setup](terraform/README.md)** - Create templates and provision VMs
-2. **[Ansible Setup](ansible/README.md)** - Deploy and configure Kubernetes cluster
+1. [Create the Proxmox template](terraform/README.md#template-creation).
+2. [Configure `terraform.tfvars`](terraform/README.md#configuration).
+3. [Set up Ansible and `inventory.ini`](ansible/README.md#setup).
+4. Run `make init` from the repository root.
 
 ---
 

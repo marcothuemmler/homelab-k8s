@@ -1,14 +1,12 @@
 # Kubernetes Cluster Setup
 
-Ansible playbooks for deploying K8s on Ubuntu VMs.
-
-The main playbook (`cluster.yml`) configures all nodes with containerd and K8s components, initializes the control plane, and joins worker nodes.
+`cluster.yml` installs containerd and Kubernetes on Ubuntu VMs, initializes the control plane and joins the workers.
 
 ---
 
 ## Prerequisites
 
-- Ansible 2.20+
+- ansible-core 2.20+
 - Ubuntu 24.04 VMs (provisioned via Terraform - see `../terraform/`)
 - SSH access with sudo privileges
 
@@ -16,30 +14,25 @@ The main playbook (`cluster.yml`) configures all nodes with containerd and K8s c
 
 ## Setup
 
+Install missing Ansible collections if needed:
+
+```bash
+ansible-galaxy collection install -r requirements.yml
+```
+
 1. Copy the example inventory:
 
     ```bash
     cp inventory.ini.example inventory.ini
     ```
 
-2. Edit `inventory.ini` with your VM IPs:
-
-    ```ini
-    [k8s_master]
-    k8s-master ansible_host=192.168.1.10
-    
-    [k8s_workers]
-    k8s-worker1 ansible_host=192.168.1.11
-    k8s-worker2 ansible_host=192.168.1.12
-    
-    [k8s_nodes:children]
-    k8s_master
-    k8s_workers
-    ```
+2. Update `inventory.ini` with your VM hostnames, IP addresses and SSH user.
 
 ---
 
 ## Usage
+
+Skip preflight and deployment if you already ran `make all`.
 
 Run preflight checks to verify connectivity:
 
@@ -53,7 +46,7 @@ Deploy the cluster:
 ansible-playbook cluster.yml
 ```
 
-Upgrade the cluster to a newer K8s version:
+Upgrade Kubernetes:
 
 ```bash
 # Update k8s_version in group_vars/all.yml first
@@ -90,7 +83,7 @@ Applies these roles in sequence:
 Applies these roles in sequence (one node at a time):
 
 **Control plane:**
-- `upgrade_control_plane` - Drains node, upgrades kubeadm/kubelet/kubectl, applies upgrade, uncordons
+- `upgrade_control_plane` - Upgrades kubeadm, applies the upgrade, updates kubelet and kubectl, then uncordons the node
 
 **Worker nodes:**
 - `upgrade_worker` - Drains node, upgrades kubeadm/kubelet/kubectl, applies node upgrade, uncordons
@@ -100,5 +93,5 @@ Applies these roles in sequence (one node at a time):
 **Key variables** (`group_vars/all.yml`):
 - `k8s_version` - Kubernetes version (e.g., "1.35")
 - `k8s_repo_url` - APT repository URL for K8s packages
-- `pod_network_cidr` - Pod network CIDR (default: 10.244.0.0/16)
+- `pod_network_cidr` - Pod network CIDR (example: `10.244.0.0/16`)
 - `cni_manifest_url` - CNI manifest URL
