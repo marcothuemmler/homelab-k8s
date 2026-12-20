@@ -11,5 +11,15 @@
       ansible.builtin.ping:
 
     - name: Wait for cloud-init
-      ansible.builtin.command: timeout 600 cloud-init status --wait
+      ansible.builtin.command: timeout 600 cloud-init status --wait --format json
+      register: cloud_init
       changed_when: false
+      vars:
+        result: "{{ cloud_init.stdout | from_json }}"
+      failed_when: >-
+        cloud_init.rc != 0 and not (
+          cloud_init.rc == 2 and
+          result.status == 'done' and
+          result.errors == [] and
+          result.recoverable_errors.keys() | list == ['DEPRECATED']
+        )
