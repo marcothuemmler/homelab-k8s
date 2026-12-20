@@ -16,7 +16,7 @@ Provisions K8s node VMs from Ubuntu 24.04 cloud-init templates on Proxmox VE.
 
 ## Template Creation
 
-Download the Ubuntu 24.04 cloud image and run:
+On the Proxmox host, download the Ubuntu 24.04 cloud image to the path set in [create_template.sh](create_template.sh) and run:
 
 ```bash
 ./create_template.sh
@@ -31,6 +31,14 @@ This will:
 ---
 
 ## Configuration
+
+1. Copy the example variables file:
+
+    ```bash
+    cp terraform.tfvars.example terraform.tfvars
+    ```
+
+2. Fill in your **Proxmox API token**, gateway IP, SSH keys, and VM details in `terraform.tfvars`.
 
 **Resources:**
 * `proxmox_vm_qemu` - VM instances cloned from template with cloud-init customization
@@ -48,27 +56,21 @@ This will:
 
 ## Deploying VMs with Terraform
 
-1. Copy the example variables file:
+Run these commands in `terraform/` if deploying manually instead of using `make all`.
 
-    ```bash
-    cp terraform.tfvars.example terraform.tfvars
-    ```
-
-2. Fill in your **Proxmox API token**, gateway IP, SSH keys, and VM details in `terraform.tfvars`.
-
-3. Initialize Terraform:
+1. Initialize Terraform:
 
     ```bash
     terraform init
     ```
 
-4. Preview changes:
+2. Preview changes:
 
     ```bash
     terraform plan
     ```
 
-5. Apply changes to deploy VMs:
+3. Apply changes to deploy VMs:
 
     ```bash
     terraform apply
