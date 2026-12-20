@@ -1,0 +1,15 @@
+- name: Deploy metrics-server
+  ansible.builtin.command: kubectl apply -f {{ metrics_server_manifest_url }}
+  register: metrics_server_apply
+  retries: 5
+  delay: 15
+  until: metrics_server_apply.rc == 0
+  changed_when: "'configured' in metrics_server_apply.stdout or 'created' in metrics_server_apply.stdout"
+
+- name: Wait for metrics-server rollout
+  ansible.builtin.command: kubectl -n kube-system rollout status deployment/metrics-server --timeout=180s
+  changed_when: false
+
+- name: Wait for metrics APIService
+  ansible.builtin.command: kubectl wait --for=condition=Available apiservice/v1beta1.metrics.k8s.io --timeout=180s
+  changed_when: false

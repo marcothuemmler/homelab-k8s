@@ -17,3 +17,11 @@
   become: true
   roles:
     - k8s_worker
+
+- name: Configure cluster metrics
+  hosts: k8s_master
+  become: true
+  become_user: "{{ ansible_user }}"
+  roles:
+    - kubelet_csr_approver
+    - metrics_server

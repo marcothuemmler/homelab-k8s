@@ -57,6 +57,7 @@ Verify deployment:
 
 ```bash
 kubectl get nodes
+kubectl top nodes
 ```
 
 ---
@@ -78,12 +79,20 @@ Applies these roles in sequence:
 **Worker nodes:**
 - `k8s_worker` - Installs `nfs-common` for NFS volumes and joins workers to the cluster
 
+**Control plane after worker join:**
+- `kubelet_csr_approver` - Approves kubelet serving certificates using inventory node names and IPv4 addresses
+- `metrics_server` - Installs Metrics Server and waits for the Metrics API
+
+Use the Kubernetes node names as inventory names and static IPv4 addresses for `ansible_host`. The approver uses these entries as pod host aliases.
+
+`kubeadm init` enables `serverTLSBootstrap` on new clusters. Running `make deploy` on an existing cluster applies both deployments but leaves the kubelet configuration unchanged.
+
 ### upgrade.yml - Version Upgrades
 
 Applies these roles in sequence (one node at a time):
 
 **Control plane:**
-- `upgrade_control_plane` - Upgrades kubeadm, applies the upgrade, updates kubelet and kubectl, then uncordons the node
+- `upgrade_control_plane` - Upgrades kubeadm, applies the upgrade, drains the node, updates kubelet and kubectl, then uncordons the node
 
 **Worker nodes:**
 - `upgrade_worker` - Drains node, upgrades kubeadm/kubelet/kubectl, applies node upgrade, uncordons
@@ -95,3 +104,5 @@ Applies these roles in sequence (one node at a time):
 - `k8s_repo_url` - APT repository URL for K8s packages
 - `pod_network_cidr` - Pod network CIDR (example: `10.244.0.0/16`)
 - `cni_manifest_url` - CNI manifest URL
+- `kubelet_csr_approver_version` - Controller image and RBAC release
+- `metrics_server_manifest_url` - Metrics Server manifest URL

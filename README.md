@@ -102,6 +102,8 @@ kubeadm init on control plane
 CNI deployment
   ↓
 Token-based worker join
+  ↓
+Kubelet CSR approver and Metrics Server
 ```
 
 **Infrastructure:** 1 control plane node + N worker nodes on Proxmox VE. VMs cloned from Ubuntu 24.04 cloud-init template with Terraform, configured via Ansible roles.
@@ -112,6 +114,6 @@ Token-based worker join
 
 **Ubuntu over Talos**: Direct experience with K8s components (kubeadm, kubelet, containerd), kernel tuning, and troubleshooting at the OS level. Talos abstracts these away.
 
-**Infrastructure-only scope**: Stops at functional K8s nodes with pod networking. Clean separation of infrastructure and platform layers.
+**Infrastructure-only scope**: Covers Kubernetes nodes, pod networking and resource metrics. Clean separation of infrastructure and platform layers.
 
 **Manual template creation**: One-time setup doesn't warrant automation complexity.

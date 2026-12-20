@@ -1,0 +1,17 @@
+- name: Deploy kubelet CSR approver
+  vars:
+    manifests: "https://raw.githubusercontent.com/postfinance/kubelet-csr-approver/{{ kubelet_csr_approver_version }}/deploy/k8s"
+  ansible.builtin.command:
+    cmd: >-
+      kubectl apply
+      -f {{ manifests }}/serviceaccount.yaml
+      -f {{ manifests }}/clusterrole.yaml
+      -f {{ manifests }}/rolebinding.yaml
+      -f -
+    stdin: "{{ lookup('ansible.builtin.template', 'deployment.yaml.j2') }}"
+  register: approver_apply
+  changed_when: "'configured' in approver_apply.stdout or 'created' in approver_apply.stdout"
+
+- name: Wait for kubelet CSR approver
+  ansible.builtin.command: kubectl -n kube-system rollout status deployment/kubelet-csr-approver --timeout=180s
+  changed_when: false

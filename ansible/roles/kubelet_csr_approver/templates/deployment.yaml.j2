@@ -1,0 +1,39 @@
+{% set nodes = groups['k8s_nodes'] %}
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: kubelet-csr-approver
+  namespace: kube-system
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: kubelet-csr-approver
+  template:
+    metadata:
+      labels:
+        app: kubelet-csr-approver
+    spec:
+      serviceAccountName: kubelet-csr-approver
+      hostAliases:
+{% for node in nodes %}
+        - ip: "{{ hostvars[node].ansible_host }}"
+          hostnames: ["{{ node }}"]
+{% endfor %}
+      containers:
+        - name: kubelet-csr-approver
+          image: ghcr.io/postfinance/kubelet-csr-approver:{{ kubelet_csr_approver_version }}
+          args: ["-leader-election", "-health-probe-bind-address", ":8081"]
+          env:
+            - name: PROVIDER_REGEX
+              value: '^({{ nodes | map("regex_escape") | join("|") }})$'
+            - name: PROVIDER_IP_PREFIXES
+              value: '{{ nodes | map("extract", hostvars, "ansible_host") | join("/32,") }}/32'
+          livenessProbe:
+            httpGet:
+              path: /healthz
+              port: 8081
+          resources:
+            limits:
+              memory: 128Mi
+              cpu: 500m
