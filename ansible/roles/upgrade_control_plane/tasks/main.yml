@@ -26,6 +26,11 @@
 - name: Apply upgrade
   ansible.builtin.command: kubeadm upgrade apply stable-{{ k8s_version }} -y
 
+- name: Drain control plane node
+  ansible.builtin.command: kubectl drain {{ inventory_hostname }} --ignore-daemonsets
+  become: true
+  become_user: "{{ ansible_user }}"
+
 - name: Unhold kubelet and kubectl
   ansible.builtin.dpkg_selections:
     name: "{{ item }}"
