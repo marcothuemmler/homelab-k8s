@@ -9,3 +9,7 @@
 
     - name: Verify connectivity
       ansible.builtin.ping:
+
+    - name: Wait for cloud-init
+      ansible.builtin.command: timeout 600 cloud-init status --wait
+      changed_when: false
