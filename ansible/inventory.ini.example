@@ -11,4 +11,4 @@ k8s_workers
 
 [k8s_nodes:vars]
 ansible_become=true
-ansible_user=ubuntu
+ansible_user=exampleuser
