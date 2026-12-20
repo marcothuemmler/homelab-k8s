@@ -21,10 +21,13 @@
 - name: Write config
   ansible.builtin.copy:
     content: "{{ containerd_config.stdout }}"
+    force: false
     dest: /etc/containerd/config.toml
     owner: root
     group: root
     mode: "0644"
+  when: containerd_config.changed
+  notify: Restart containerd
 
 - name: Set SystemdCgroup = true for Kubernetes compatibility
   ansible.builtin.replace:
