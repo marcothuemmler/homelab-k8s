@@ -56,8 +56,3 @@
   delay: 10
   until: node_ready.rc == 0
   changed_when: false
-
-- name: Save kubeadm join command
-  ansible.builtin.command: kubeadm token create --print-join-command
-  register: join_command
-  changed_when: false

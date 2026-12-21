@@ -3,21 +3,24 @@
     name: nfs-common
     state: present
 
+- name: Check whether the worker has joined
+  ansible.builtin.stat:
+    path: /etc/kubernetes/kubelet.conf
+  register: kubelet_config
+
+- name: Create a join token for pending workers
+  ansible.builtin.command: kubeadm token create --print-join-command
+  delegate_to: "{{ groups['k8s_master'][0] }}"
+  run_once: true
+  register: join_command
+  no_log: true
+  when: false in (ansible_play_hosts | map('extract', hostvars, ['kubelet_config', 'stat', 'exists']) | list)
+
 - name: Join worker to cluster
-  block:
-    - name: Copy kubeadm join command to worker
-      ansible.builtin.copy:
-        content: "{{ hostvars[groups['k8s_master'][0]]['join_command'].stdout }}"
-        dest: /tmp/kube_join_cmd.sh
-        owner: root
-        group: root
-        mode: "0700"
-    - name: Run kubeadm join
-      ansible.builtin.command: sh /tmp/kube_join_cmd.sh
-      args:
-        creates: /etc/kubernetes/kubelet.conf
-  always:
-    - name: Remove join command script
-      ansible.builtin.file:
-        path: /tmp/kube_join_cmd.sh
-        state: absent
+  ansible.builtin.command: "{{ join_command.stdout }}"
+  args:
+    creates: /etc/kubernetes/kubelet.conf
+  no_log: true
+  when:
+    - not kubelet_config.stat.exists
+    - not ansible_check_mode
