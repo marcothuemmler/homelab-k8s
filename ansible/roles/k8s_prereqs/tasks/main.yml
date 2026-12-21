@@ -22,15 +22,8 @@
   args:
     creates: /etc/apt/keyrings/kubernetes-apt-keyring.gpg
 
-- name: Add Kubernetes APT repository
-  ansible.builtin.apt_repository:
-    repo: "deb [signed-by=/etc/apt/keyrings/kubernetes-apt-keyring.gpg] {{ k8s_repo_url }} /"
-    filename: kubernetes
-    state: present
-
-- name: Update apt cache
-  ansible.builtin.apt:
-    update_cache: true
+- name: Configure the Kubernetes package source
+  ansible.builtin.import_tasks: "{{ playbook_dir }}/tasks/kubernetes_repository.yml"
 
 - name: Install kubeadm, kubelet, kubectl
   ansible.builtin.apt:

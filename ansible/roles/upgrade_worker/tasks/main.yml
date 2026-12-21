@@ -1,17 +1,10 @@
+- name: Configure the Kubernetes package source
+  ansible.builtin.import_tasks: "{{ playbook_dir }}/tasks/kubernetes_repository.yml"
+
 - name: Unhold kubeadm
   ansible.builtin.dpkg_selections:
     name: kubeadm
     selection: install
-
-- name: Add Kubernetes APT repository
-  ansible.builtin.apt_repository:
-    repo: "deb [signed-by=/etc/apt/keyrings/kubernetes-apt-keyring.gpg] {{ k8s_repo_url }} /"
-    state: present
-    filename: kubernetes
-
-- name: Update apt cache
-  ansible.builtin.apt:
-    update_cache: true
 
 - name: Upgrade kubeadm
   ansible.builtin.apt:
