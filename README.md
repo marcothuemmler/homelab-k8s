@@ -75,7 +75,7 @@ make upgrade       # Upgrade K8s cluster to newer version
 make clean         # Destroy all Terraform-managed VMs
 ```
 
-> **Warning:** `make all`, `make apply` and `make clean` use `-auto-approve`. `make clean` deletes all managed VMs and their local data.
+> **Warning:** `make clean` deletes all managed VMs and their local data.
 
 ## Initial Setup
 

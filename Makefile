@@ -9,7 +9,7 @@ plan:
 	cd terraform && terraform plan
 
 apply:
-	cd terraform && terraform apply -auto-approve
+	cd terraform && terraform apply
 
 preflight:
 	cd ansible && ansible-playbook preflight.yml
@@ -18,7 +18,7 @@ deploy: preflight
 	cd ansible && ansible-playbook cluster.yml
 
 clean:
-	cd terraform && terraform destroy -auto-approve
+	cd terraform && terraform destroy
 
 upgrade:
 	cd ansible && ansible-playbook upgrade.yml
